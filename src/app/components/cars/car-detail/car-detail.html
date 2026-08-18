@@ -1,0 +1,293 @@
+@if (car(); as item) {
+  <!-- Breadcrumbs & Nav -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a [routerLink]="['/cars']" class="text-decoration-none">Vehicles</a></li>
+      <li class="breadcrumb-item"><a [routerLink]="['/cars']" [queryParams]="{ brand: item.brand }" class="text-decoration-none">{{ item.brand }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left Main Column: Image, Specs & Overview -->
+    <div class="col-lg-8">
+      <!-- Title & Price Bar for Mobile/Desktop -->
+      <div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-primary">{{ item.year }}</span>
+            <span class="badge bg-secondary">{{ item.bodyType }}</span>
+            @if (item.isFeatured) {
+              <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i> Featured</span>
+            }
+            @if (item.isSold) {
+              <span class="badge bg-danger">SOLD</span>
+            }
+          </div>
+          <h2 class="fw-bold mb-1">{{ item.title }}</h2>
+          <div class="text-muted small">
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ item.location }}
+            <span class="mx-2">•</span>
+            <i class="bi bi-clock me-1"></i> Listed {{ item.createdAt | date:'mediumDate' }}
+          </div>
+        </div>
+
+        <div class="text-lg-end">
+          <h2 class="text-primary fw-bold mb-0">{{ item.price | currency:'USD':'symbol':'1.0-0' }}</h2>
+          <small class="text-muted">Est. ${{ monthlyPayment() }}/mo</small>
+        </div>
+      </div>
+
+      <!-- Main Image Gallery Display -->
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4 position-relative">
+        <img
+          [src]="item.imageUrl"
+          [alt]="item.title"
+          class="w-100 object-fit-cover"
+          style="max-height: 460px;"
+        />
+        <button
+          class="btn btn-light rounded-circle shadow position-absolute top-0 end-0 m-3"
+          (click)="toggleFavorite()"
+          style="width: 44px; height: 44px;"
+          [title]="isFav ? 'Remove from Saved' : 'Save Vehicle'"
+        >
+          <i class="bi fs-5" [class.bi-heart-fill]="isFav" [class.text-danger]="isFav" [class.bi-heart]="!isFav"></i>
+        </button>
+      </div>
+
+      <!-- Quick Specs Highlights Grid -->
+      <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3">Vehicle Overview</h5>
+        <div class="row row-cols-2 row-cols-md-4 g-3 text-center">
+          <div class="col">
+            <div class="p-3 bg-light rounded-3 border">
+              <i class="bi bi-speedometer2 text-primary fs-3 d-block mb-1"></i>
+              <small class="text-muted d-block">Mileage</small>
+              <strong>{{ item.mileage | number }} km</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="p-3 bg-light rounded-3 border">
+              <i class="bi bi-fuel-pump text-primary fs-3 d-block mb-1"></i>
+              <small class="text-muted d-block">Fuel Type</small>
+              <strong>{{ item.fuelType }}</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="p-3 bg-light rounded-3 border">
+              <i class="bi bi-gear-wide-connected text-primary fs-3 d-block mb-1"></i>
+              <small class="text-muted d-block">Transmission</small>
+              <strong>{{ item.transmission }}</strong>
+            </div>
+          </div>
+          <div class="col">
+            <div class="p-3 bg-light rounded-3 border">
+              <i class="bi bi-palette text-primary fs-3 d-block mb-1"></i>
+              <small class="text-muted d-block">Exterior Color</small>
+              <strong class="text-truncate d-block">{{ item.color }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3">Seller's Description</h5>
+        <p class="text-secondary leading-relaxed mb-0" style="white-space: pre-line;">
+          {{ item.description }}
+        </p>
+      </div>
+
+      <!-- Features & Equipment List -->
+      <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3">Features &amp; Premium Equipment</h5>
+        <div class="row row-cols-1 row-cols-md-2 g-2">
+          @for (feat of item.features; track feat) {
+            <div class="col">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                <span>{{ feat }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Auto Loan / Financing Calculator -->
+      <div class="card shadow-sm border-0 rounded-4 p-4 mb-4 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">
+            <i class="bi bi-calculator me-2 text-primary"></i> Estimated Payment Calculator
+          </h5>
+          <span class="badge bg-primary fs-6 px-3 py-2">
+            ${{ monthlyPayment() }}/mo
+          </span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Down Payment ($)</label>
+            <input
+              type="number"
+              class="form-control"
+              [ngModel]="downPayment()"
+              (ngModelChange)="downPayment.set($event)"
+              min="0"
+              [max]="item.price"
+            />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Loan Term</label>
+            <select
+              class="form-select"
+              [ngModel]="loanTermMonths()"
+              (ngModelChange)="loanTermMonths.set($event)"
+            >
+              <option [ngValue]="36">36 Months (3 yrs)</option>
+              <option [ngValue]="48">48 Months (4 yrs)</option>
+              <option [ngValue]="60">60 Months (5 yrs)</option>
+              <option [ngValue]="72">72 Months (6 yrs)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Interest Rate (%)</label>
+            <input
+              type="number"
+              class="form-control"
+              [ngModel]="interestRate()"
+              (ngModelChange)="interestRate.set($event)"
+              step="0.1"
+              min="0"
+              max="20"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Column: Seller Card & Inquiry Form -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-4 p-4 sticky-top mb-4" style="top: 20px;">
+        <!-- Seller Info Header -->
+        <div class="d-flex align-items-center mb-3">
+          <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px; font-size: 20px; font-weight: bold;">
+            {{ item.sellerName.charAt(0) }}
+          </div>
+          <div>
+            <h6 class="fw-bold mb-0">{{ item.sellerName }}</h6>
+            <span class="badge bg-light text-dark border">{{ item.sellerType }}</span>
+            <span class="text-muted small ms-2"><i class="bi bi-shield-check text-success"></i> Verified</span>
+          </div>
+        </div>
+
+        <!-- Direct Contact Buttons -->
+        <div class="d-grid gap-2 mb-4">
+          <a [href]="'tel:' + item.sellerPhone" class="btn btn-outline-primary py-2 fw-semibold">
+            <i class="bi bi-telephone-fill me-2"></i> {{ item.sellerPhone }}
+          </a>
+          <a [href]="'mailto:' + item.sellerEmail" class="btn btn-outline-secondary py-2 fw-semibold">
+            <i class="bi bi-envelope-fill me-2"></i> Email Seller
+          </a>
+        </div>
+
+        <!-- Inquiry Form -->
+        <h6 class="fw-bold mb-3">Send Inquiry to Seller</h6>
+
+        @if (inquirySubmitted) {
+          <div class="alert alert-success d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+            <div>
+              <strong>Inquiry Sent!</strong><br />
+              The seller will respond via email or phone shortly.
+            </div>
+          </div>
+        } @else {
+          <form (ngSubmit)="submitInquiry()">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Your Name *</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Full Name"
+                [(ngModel)]="inquiryName"
+                name="iName"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Your Email *</label>
+              <input
+                type="email"
+                class="form-control"
+                placeholder="name@example.com"
+                [(ngModel)]="inquiryEmail"
+                name="iEmail"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Your Phone</label>
+              <input
+                type="tel"
+                class="form-control"
+                placeholder="(555) 000-0000"
+                [(ngModel)]="inquiryPhone"
+                name="iPhone"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Message</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                [(ngModel)]="inquiryMessage"
+                name="iMsg"
+              ></textarea>
+            </div>
+            <div class="d-grid">
+              <button
+                type="submit"
+                class="btn btn-primary py-2 fw-semibold shadow-sm"
+                [disabled]="!inquiryName || !inquiryEmail"
+              >
+                <i class="bi bi-send-fill me-2"></i> Send Message
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Listing Management Controls for Demo / Owner -->
+        <div class="border-top pt-3 mt-4">
+          <small class="text-muted fw-semibold d-block mb-2">Listing Actions:</small>
+          <div class="d-flex gap-2">
+            <button
+              class="btn btn-outline-warning btn-sm flex-fill"
+              (click)="toggleSoldStatus()"
+            >
+              {{ item.isSold ? 'Mark Available' : 'Mark as Sold' }}
+            </button>
+            <button
+              class="btn btn-outline-danger btn-sm flex-fill"
+              (click)="deleteCar()"
+            >
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <!-- Vehicle Not Found State -->
+  <div class="card shadow-sm border-0 rounded-4 p-5 text-center my-5">
+    <i class="bi bi-exclamation-circle display-1 text-warning mb-3"></i>
+    <h3 class="fw-bold">Vehicle Listing Not Found</h3>
+    <p class="text-muted">The car listing you are looking for may have been removed or sold.</p>
+    <div class="mt-3">
+      <a [routerLink]="['/cars']" class="btn btn-primary px-4 fw-semibold">
+        &larr; Back to Car Marketplace
+      </a>
+    </div>
+  </div>
+}

@@ -1,0 +1,16 @@
+.hero-banner {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  min-height: 240px;
+}
+
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}

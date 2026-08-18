@@ -1,0 +1,35 @@
+.car-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.car-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.car-image-wrapper {
+  overflow: hidden;
+  background-color: #e9ecef;
+}
+
+.car-image-wrapper img {
+  transition: transform 0.4s ease;
+}
+
+.car-card:hover .car-image-wrapper img {
+  transform: scale(1.04);
+}
+
+.fav-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.15s ease;
+}
+
+.fav-btn:hover {
+  transform: scale(1.1);
+}

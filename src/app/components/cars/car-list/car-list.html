@@ -1,0 +1,363 @@
+<!-- Hero Banner -->
+<div class="hero-banner text-white rounded-4 p-4 p-md-5 mb-4 shadow-sm position-relative overflow-hidden">
+  <div class="row align-items-center position-relative z-1">
+    <div class="col-lg-7">
+      <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+        <i class="bi bi-stars me-1"></i> Premier Auto Marketplace
+      </span>
+      <h1 class="display-6 fw-bold mb-2">Find Your Dream Car or Sell in Minutes</h1>
+      <p class="lead mb-4 text-white-50">
+        Browse {{ totalCarsCount }} inspected, quality vehicles from certified dealers and private sellers.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a [routerLink]="['/cars/sell']" class="btn btn-warning btn-lg px-4 fw-bold shadow-sm">
+          <i class="bi bi-plus-circle-fill me-2"></i> Sell Your Car
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-light btn-lg px-4"
+          (click)="setQuickCategory('favorites')"
+          [class.active]="filterModel.onlyFavorites"
+        >
+          <i class="bi bi-heart-fill text-danger me-2"></i> Saved Cars ({{ favoritesCount() }})
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search & Quick Filter Pills Bar -->
+<div class="card shadow-sm border-0 rounded-4 p-3 mb-4">
+  <div class="row g-3 align-items-center">
+    <!-- Main Search Input -->
+    <div class="col-12 col-lg-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0">
+          <i class="bi bi-search text-muted"></i>
+        </span>
+        <input
+          type="text"
+          class="form-control border-start-0 ps-0"
+          placeholder="Search by make, model, title, or city..."
+          [(ngModel)]="filterModel.searchQuery"
+          (ngModelChange)="applyFilters()"
+        />
+        @if (filterModel.searchQuery) {
+          <button class="btn btn-outline-secondary border-start-0" type="button" (click)="filterModel.searchQuery = ''; applyFilters()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Quick Brand Selector -->
+    <div class="col-6 col-md-4 col-lg-3">
+      <select
+        class="form-select"
+        [(ngModel)]="filterModel.brand"
+        (ngModelChange)="applyFilters()"
+      >
+        <option value="">All Brands</option>
+        @for (b of brands(); track b) {
+          <option [value]="b">{{ b }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Sort Dropdown -->
+    <div class="col-6 col-md-4 col-lg-2">
+      <select
+        class="form-select"
+        [(ngModel)]="filterModel.sortBy"
+        (ngModelChange)="applyFilters()"
+      >
+        <option value="featured">Featured First</option>
+        <option value="priceLow">Price: Low to High</option>
+        <option value="priceHigh">Price: High to Low</option>
+        <option value="yearNew">Newest Year</option>
+        <option value="mileageLow">Lowest Mileage</option>
+      </select>
+    </div>
+
+    <!-- Clear Filters Button -->
+    <div class="col-12 col-md-4 col-lg-2 text-md-end">
+      <button
+        class="btn btn-outline-danger w-100 btn-sm py-2"
+        (click)="resetAllFilters()"
+        title="Reset all filters"
+      >
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Category Pills -->
+  <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top align-items-center">
+    <span class="small text-muted fw-semibold me-1">Popular Types:</span>
+    <button
+      type="button"
+      class="btn btn-sm rounded-pill"
+      [class.btn-primary]="!filterModel.bodyType && !filterModel.onlyFavorites"
+      [class.btn-light]="filterModel.bodyType || filterModel.onlyFavorites"
+      (click)="filterModel.bodyType = ''; filterModel.onlyFavorites = false; applyFilters()"
+    >
+      All Vehicles
+    </button>
+    @for (type of bodyTypes; track type) {
+      <button
+        type="button"
+        class="btn btn-sm rounded-pill"
+        [class.btn-primary]="filterModel.bodyType === type && !filterModel.onlyFavorites"
+        [class.btn-light]="filterModel.bodyType !== type || filterModel.onlyFavorites"
+        (click)="setQuickCategory(type)"
+      >
+        {{ type }}
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn-sm rounded-pill"
+      [class.btn-danger]="filterModel.onlyFavorites"
+      [class.btn-light]="!filterModel.onlyFavorites"
+      (click)="setQuickCategory('favorites')"
+    >
+      <i class="bi bi-heart-fill me-1"></i> Favorites ({{ favoritesCount() }})
+    </button>
+  </div>
+</div>
+
+<!-- Main Content Area with Sidebar Filters + Cars Grid -->
+<div class="row g-4">
+  <!-- Left Filter Sidebar -->
+  <div class="col-lg-3">
+    <div class="card shadow-sm border-0 rounded-4 p-3 sticky-top" style="top: 20px; z-index: 10;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+          <i class="bi bi-sliders me-2 text-primary"></i> Filters
+        </h5>
+        <button class="btn btn-link btn-sm p-0 text-decoration-none text-muted" (click)="resetAllFilters()">
+          Clear All
+        </button>
+      </div>
+
+      <!-- Fuel Type -->
+      <div class="mb-3">
+        <label class="form-label small fw-semibold text-muted">Fuel Type</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="filterModel.fuelType"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="">Any Fuel Type</option>
+          @for (f of fuelTypes; track f) {
+            <option [value]="f">{{ f }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Transmission -->
+      <div class="mb-3">
+        <label class="form-label small fw-semibold text-muted">Transmission</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="filterModel.transmission"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="">Any Transmission</option>
+          @for (t of transmissions; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Max Price -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <label class="form-label small fw-semibold text-muted">Max Budget</label>
+          <span class="small fw-bold text-primary">
+            {{ filterModel.maxPrice ? ('$' + filterModel.maxPrice.toLocaleString()) : 'Any Price' }}
+          </span>
+        </div>
+        <input
+          type="range"
+          class="form-range"
+          min="10000"
+          max="150000"
+          step="5000"
+          [ngModel]="filterModel.maxPrice || 150000"
+          (ngModelChange)="filterModel.maxPrice = $event === 150000 ? null : $event; applyFilters()"
+        />
+        <div class="d-flex justify-content-between small text-muted">
+          <span>$10k</span>
+          <span>$150k+</span>
+        </div>
+      </div>
+
+      <!-- Minimum Year -->
+      <div class="mb-3">
+        <label class="form-label small fw-semibold text-muted">Min Model Year</label>
+        <select
+          class="form-select form-select-sm"
+          [(ngModel)]="filterModel.minYear"
+          (ngModelChange)="applyFilters()"
+        >
+          <option [ngValue]="null">Any Year</option>
+          <option [ngValue]="2024">2024 &amp; Newer</option>
+          <option [ngValue]="2023">2023 &amp; Newer</option>
+          <option [ngValue]="2022">2022 &amp; Newer</option>
+          <option [ngValue]="2020">2020 &amp; Newer</option>
+          <option [ngValue]="2018">2018 &amp; Newer</option>
+        </select>
+      </div>
+
+      <!-- Sell Callout Card in Sidebar -->
+      <div class="bg-light p-3 rounded-3 border text-center mt-3">
+        <i class="bi bi-cash-stack fs-3 text-success d-block mb-1"></i>
+        <h6 class="fw-bold mb-1">Selling a vehicle?</h6>
+        <p class="small text-muted mb-2">Reach verified buyers instantly with zero listing fees.</p>
+        <a [routerLink]="['/cars/sell']" class="btn btn-success btn-sm w-100 fw-semibold">
+          Post Your Ad
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Cars Grid -->
+  <div class="col-lg-9">
+    <!-- Header results count -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">
+          Available Vehicles
+          <span class="badge bg-primary rounded-pill ms-1">{{ cars().length }}</span>
+        </h5>
+        @if (filterModel.onlyFavorites) {
+          <small class="text-danger"><i class="bi bi-heart-fill me-1"></i> Showing saved vehicles only</small>
+        }
+      </div>
+    </div>
+
+    <!-- Grid of Car Cards -->
+    @if (cars().length > 0) {
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @for (car of cars(); track car.id) {
+          <div class="col">
+            <app-car-card [car]="car" (contactClicked)="openContactModal($event)"></app-car-card>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Empty State -->
+      <div class="card shadow-sm border-0 rounded-4 p-5 text-center my-4">
+        <div class="text-muted mb-3">
+          <i class="bi bi-car-front-fill display-1 text-secondary opacity-50"></i>
+        </div>
+        <h4 class="fw-bold">No Vehicles Match Your Search</h4>
+        <p class="text-muted mx-auto" style="max-width: 460px;">
+          We couldn't find any cars matching your current filter criteria. Try adjusting or clearing your filters.
+        </p>
+        <div>
+          <button class="btn btn-primary px-4 fw-semibold" (click)="resetAllFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Clear All Filters
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Quick Contact Seller Modal Overlay -->
+@if (selectedCarForContact) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" (click)="closeContactModal()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-chat-dots-fill me-2"></i> Contact Seller
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeContactModal()" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          @if (contactSentSuccess) {
+            <div class="alert alert-success d-flex align-items-center mb-0" role="alert">
+              <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+              <div>
+                <strong>Message Sent!</strong><br />
+                The seller has been notified and will contact you shortly.
+              </div>
+            </div>
+          } @else {
+            <!-- Car Summary -->
+            <div class="d-flex align-items-center mb-3 p-2 bg-light rounded-3 border">
+              <img
+                [src]="selectedCarForContact.imageUrl"
+                [alt]="selectedCarForContact.title"
+                class="rounded object-fit-cover me-3"
+                style="width: 70px; height: 50px;"
+              />
+              <div>
+                <h6 class="mb-0 fw-bold">{{ selectedCarForContact.title }}</h6>
+                <span class="text-primary fw-bold">${{ selectedCarForContact.price.toLocaleString() }}</span>
+                <span class="text-muted small ms-2">({{ selectedCarForContact.location }})</span>
+              </div>
+            </div>
+
+            <!-- Seller Info -->
+            <p class="small text-muted mb-3">
+              Seller: <strong>{{ selectedCarForContact.sellerName }}</strong> ({{ selectedCarForContact.sellerType }})<br>
+              Phone: <strong>{{ selectedCarForContact.sellerPhone }}</strong>
+            </p>
+
+            <form (ngSubmit)="sendSellerMessage()">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Your Name *</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="e.g. John Smith"
+                  [(ngModel)]="contactName"
+                  name="cName"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Your Email *</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  placeholder="e.g. john@example.com"
+                  [(ngModel)]="contactEmail"
+                  name="cEmail"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Message</label>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  [(ngModel)]="contactMessage"
+                  name="cMsg"
+                ></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light" (click)="closeContactModal()">Cancel</button>
+                <button
+                  type="submit"
+                  class="btn btn-primary px-4 fw-semibold"
+                  [disabled]="!contactName || !contactEmail"
+                >
+                  <i class="bi bi-send-fill me-1"></i> Send Inquiry
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

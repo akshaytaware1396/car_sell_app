@@ -1,0 +1,8 @@
+﻿/* My Listings component styles */
+.listing-img {
+  width: 90px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}

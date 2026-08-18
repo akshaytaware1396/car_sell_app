@@ -1,0 +1,132 @@
+<div class="container my-5">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h2 class="fw-bold mb-0"><i class="bi bi-car-front text-primary me-2"></i>My Listings</h2>
+      <p class="text-muted mb-0">Cars you have listed for sale</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a [routerLink]="['/profile']" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-person me-1"></i>Profile
+      </a>
+      <a [routerLink]="['/cars/sell']" class="btn btn-success btn-sm fw-semibold">
+        <i class="bi bi-plus-circle me-1"></i>List New Car
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  @if (!isLoading() && !error()) {
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3 rounded-3">
+          <div class="fs-2 fw-bold text-primary">{{ myListings().length }}</div>
+          <small class="text-muted">Total Listings</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3 rounded-3">
+          <div class="fs-2 fw-bold text-success">{{ activeCars.length }}</div>
+          <small class="text-muted">Active</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3 rounded-3">
+          <div class="fs-2 fw-bold text-danger">{{ soldCars.length }}</div>
+          <small class="text-muted">Sold</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3 rounded-3">
+          <div class="fs-2 fw-bold text-warning">
+            {{ activeCars.length }} cars
+          </div>
+          <small class="text-muted">Active Value</small>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3">Loading your listings...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error() && !isLoading()) {
+    <div class="alert alert-warning d-flex align-items-center gap-2">
+      <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+      <div>{{ error() }}</div>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading() && myListings().length === 0) {
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+      <i class="bi bi-car-front display-1 text-muted mb-3"></i>
+      <h4 class="fw-bold">No Listings Yet</h4>
+      <p class="text-muted">You haven't listed any cars for sale yet.</p>
+      <a [routerLink]="['/cars/sell']" class="btn btn-primary px-4 fw-semibold">
+        <i class="bi bi-plus-circle me-2"></i>List Your First Car
+      </a>
+    </div>
+  }
+
+  <!-- Car Listings -->
+  @if (!isLoading() && myListings().length > 0) {
+    <div class="d-flex flex-column gap-3">
+      @for (car of myListings(); track car.id) {
+        <div class="card border-0 shadow-sm rounded-4 p-3" [class.opacity-75]="car.isSold">
+          <div class="d-flex align-items-start gap-3 flex-wrap">
+            <!-- Thumbnail -->
+            <img [src]="car.imageUrl" [alt]="car.title" class="listing-img" />
+
+            <!-- Car Info -->
+            <div class="flex-grow-1 min-width-0">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge bg-secondary">{{ car.year }}</span>
+                <span class="badge bg-light text-dark border">{{ car.bodyType }}</span>
+                @if (car.isFeatured) {
+                  <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>Featured</span>
+                }
+                @if (car.isSold) {
+                  <span class="badge bg-danger">SOLD</span>
+                } @else {
+                  <span class="badge bg-success">Active</span>
+                }
+              </div>
+              <h6 class="fw-bold mb-1 text-truncate">{{ car.title }}</h6>
+              <div class="text-muted small">
+                <i class="bi bi-geo-alt me-1"></i>{{ car.location }}
+                <span class="mx-2">•</span>
+                <i class="bi bi-speedometer2 me-1"></i>{{ car.mileage | number }} km
+                <span class="mx-2">•</span>
+                <i class="bi bi-clock me-1"></i>{{ car.createdAt | date:'mediumDate' }}
+              </div>
+            </div>
+
+            <!-- Price & Actions -->
+            <div class="text-end d-flex flex-column align-items-end gap-2">
+              <div class="fw-bold text-primary fs-5">{{ car.price | currency:'USD':'symbol':'1.0-0' }}</div>
+              <div class="d-flex gap-2">
+                <a [routerLink]="['/cars', car.id]" class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <button class="btn btn-outline-warning btn-sm" (click)="toggleSold(car)" [title]="car.isSold ? 'Mark Available' : 'Mark as Sold'">
+                  {{ car.isSold ? 'Relist' : 'Sold' }}
+                </button>
+                <button class="btn btn-outline-danger btn-sm" (click)="deleteListing(car)" title="Delete Listing">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

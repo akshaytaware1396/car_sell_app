@@ -1,0 +1,11 @@
+.breadcrumb {
+  margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+  color: #0d6efd;
+}
+
+.leading-relaxed {
+  line-height: 1.7;
+}

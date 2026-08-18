@@ -1,0 +1,225 @@
+<div class="row justify-content-center my-4">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+    <div class="card shadow border-0 rounded-4 overflow-hidden">
+      <!-- Card Header -->
+      <div class="card-header bg-success text-white text-center py-4">
+        <div class="avatar-icon mx-auto mb-2">
+          <i class="bi bi-person-plus-fill fs-2"></i>
+        </div>
+        <h4 class="mb-1 fw-bold">Create an Account</h4>
+        <p class="mb-0 text-white-50 small">Join us and start exploring Angular features</p>
+      </div>
+
+      <!-- Card Body -->
+      <div class="card-body p-4">
+        <!-- Error Alert -->
+        @if (errorMessage) {
+          <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center py-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            <div class="small">{{ errorMessage }}</div>
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+        }
+
+        <!-- Success Alert -->
+        @if (successMessage) {
+          <div class="alert alert-success d-flex align-items-center py-2" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+            <div class="small">{{ successMessage }} Logging you in...</div>
+          </div>
+        }
+
+        <form #signupForm="ngForm" (ngSubmit)="onSubmit()" novalidate>
+          <!-- Full Name -->
+          <div class="mb-3">
+            <label for="name" class="form-label small fw-semibold">Full Name *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="bi bi-card-text text-muted"></i>
+              </span>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                class="form-control border-start-0"
+                placeholder="John Doe"
+                [(ngModel)]="signupData.name"
+                required
+                minlength="2"
+                #nameInput="ngModel"
+                [class.is-invalid]="(nameInput.touched || nameInput.dirty) && nameInput.invalid"
+              />
+            </div>
+            @if ((nameInput.touched || nameInput.dirty) && nameInput.errors?.['required']) {
+              <div class="text-danger small mt-1">Full name is required.</div>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label small fw-semibold">Email Address *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="bi bi-envelope text-muted"></i>
+              </span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control border-start-0"
+                placeholder="name@example.com"
+                [(ngModel)]="signupData.email"
+                required
+                email
+                #emailInput="ngModel"
+                [class.is-invalid]="(emailInput.touched || emailInput.dirty) && emailInput.invalid"
+              />
+            </div>
+            @if ((emailInput.touched || emailInput.dirty) && emailInput.errors?.['required']) {
+              <div class="text-danger small mt-1">Email address is required.</div>
+            } @else if ((emailInput.touched || emailInput.dirty) && emailInput.errors?.['email']) {
+              <div class="text-danger small mt-1">Please enter a valid email address.</div>
+            }
+          </div>
+
+          <!-- Username -->
+          <div class="mb-3">
+            <label for="username" class="form-label small fw-semibold">Username *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="bi bi-at text-muted"></i>
+              </span>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="form-control border-start-0"
+                placeholder="johndoe"
+                [(ngModel)]="signupData.username"
+                required
+                minlength="3"
+                #usernameInput="ngModel"
+                [class.is-invalid]="(usernameInput.touched || usernameInput.dirty) && usernameInput.invalid"
+              />
+            </div>
+            @if ((usernameInput.touched || usernameInput.dirty) && usernameInput.errors?.['required']) {
+              <div class="text-danger small mt-1">Username is required.</div>
+            } @else if ((usernameInput.touched || usernameInput.dirty) && usernameInput.errors?.['minlength']) {
+              <div class="text-danger small mt-1">Username must be at least 3 characters.</div>
+            }
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label small fw-semibold">Password *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="bi bi-shield-lock text-muted"></i>
+              </span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                class="form-control border-start-0 border-end-0"
+                placeholder="At least 6 characters"
+                [(ngModel)]="signupData.password"
+                required
+                minlength="6"
+                #passInput="ngModel"
+                [class.is-invalid]="(passInput.touched || passInput.dirty) && passInput.invalid"
+              />
+              <button
+                class="btn btn-outline-secondary border-start-0"
+                type="button"
+                (click)="togglePasswordVisibility()"
+                tabindex="-1"
+                aria-label="Toggle password visibility"
+              >
+                <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+              </button>
+            </div>
+            @if ((passInput.touched || passInput.dirty) && passInput.errors?.['required']) {
+              <div class="text-danger small mt-1">Password is required.</div>
+            } @else if ((passInput.touched || passInput.dirty) && passInput.errors?.['minlength']) {
+              <div class="text-danger small mt-1">Password must be at least 6 characters long.</div>
+            }
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label small fw-semibold">Confirm Password *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">
+                <i class="bi bi-shield-check text-muted"></i>
+              </span>
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                id="confirmPassword"
+                name="confirmPassword"
+                class="form-control border-start-0 border-end-0"
+                placeholder="Re-enter password"
+                [(ngModel)]="signupData.confirmPassword"
+                required
+                #confirmInput="ngModel"
+                [class.is-invalid]="((confirmInput.touched || confirmInput.dirty) && confirmInput.invalid) || passwordMismatch"
+              />
+              <button
+                class="btn btn-outline-secondary border-start-0"
+                type="button"
+                (click)="toggleConfirmPasswordVisibility()"
+                tabindex="-1"
+                aria-label="Toggle confirm password visibility"
+              >
+                <i class="bi" [class.bi-eye]="!showConfirmPassword" [class.bi-eye-slash]="showConfirmPassword"></i>
+              </button>
+            </div>
+            @if (passwordMismatch) {
+              <div class="text-danger small mt-1">Passwords do not match.</div>
+            }
+          </div>
+
+          <!-- Terms Checkbox -->
+          <div class="mb-4 form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="agreeTerms"
+              name="agreeTerms"
+              [(ngModel)]="signupData.agreeTerms"
+              required
+              #termsInput="ngModel"
+              [class.is-invalid]="(termsInput.touched || termsInput.dirty) && !signupData.agreeTerms"
+            />
+            <label class="form-check-label small text-muted" for="agreeTerms">
+              I agree to the <a href="javascript:void(0)" class="text-decoration-none">Terms of Service</a> &amp; <a href="javascript:void(0)" class="text-decoration-none">Privacy Policy</a>
+            </label>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid mb-3">
+            <button
+              type="submit"
+              class="btn btn-success py-2 fw-semibold shadow-sm"
+              [disabled]="signupForm.invalid || passwordMismatch || !signupData.agreeTerms || isLoading"
+            >
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Creating Account...
+              } @else {
+                <i class="bi bi-person-check-fill me-1"></i> Create Account
+              }
+            </button>
+          </div>
+        </form>
+
+        <!-- Switch to Sign In -->
+        <div class="text-center small">
+          <span class="text-muted">Already have an account?</span>
+          <a [routerLink]="['/login']" class="fw-semibold text-primary text-decoration-none ms-1">
+            Log in here
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
